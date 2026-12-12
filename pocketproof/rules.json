@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "child": "Sam",
+  "approvedShops": [
+    {
+      "id": "canteen",
+      "name": "School Canteen",
+      "category": "food",
+      "address": "Cn1XkPwDTjN4bXFPTGRU46bV2DfMrY5icntnQ6E4fwy2"
+    },
+    {
+      "id": "bookshop",
+      "name": "Corner Bookshop",
+      "category": "books",
+      "address": "95hsuqDpjqpX82KjeHChNjoWHzhcU9hFV6QymMHvSc5i"
+    },
+    {
+      "id": "toyshop",
+      "name": "Brick and Block Toys",
+      "category": "toys",
+      "address": "BN4qvt1FpbvhPMrdnkxmyzcXHrp4a5y3ckabDAKh3EW2"
+    }
+  ],
+  "blockedCategories": [
+    "games",
+    "sweets"
+  ],
+  "maxPerPurchasePence": 500,
+  "weeklyLimitPence": 1500,
+  "noSpendingBetween": {
+    "from": "20:00",
+    "to": "07:00",
+    "timeZone": "Europe/London"
+  },
+  "savingsPot": {
+    "name": "LEGO set",
+    "goalPence": 4000,
+    "lockedUntilGoal": true
+  },
+  "startingBalances": {
+    "spendingPence": 1200,
+    "savingsPence": 2500
+  }
+}

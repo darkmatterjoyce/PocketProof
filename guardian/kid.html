@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Guardian HQ · PocketProof</title>
+<style>
+  :root { --bg:#05080f; --panel:#0a1120; --line:#1a3149; --cyan:#22d3ee; --red:#ff3b5c; --green:#39ff88; --amber:#ffb020; --violet:#a855f7; --text:#d8e3f0; --muted:#6b839b; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; color:var(--text); font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+    background: radial-gradient(ellipse at 50% -20%, rgba(34,211,238,.12), transparent 60%), var(--bg); }
+  body:before { content:""; position:fixed; inset:0; pointer-events:none; z-index:-1;
+    background: linear-gradient(rgba(34,211,238,.05) 1px, transparent 1px) 0 0/28px 28px, linear-gradient(90deg, rgba(34,211,238,.05) 1px, transparent 1px) 0 0/28px 28px; }
+  body:after { content:""; position:fixed; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 3px); }
+  .mono { font-family: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace; }
+  main { max-width:1000px; margin:0 auto; padding:24px 20px 60px; }
+  .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  .logo { font:800 18px ui-monospace,Menlo,Consolas,monospace; letter-spacing:.18em; color:#fff; } .logo span { color:var(--cyan); }
+  .status { font:700 11px ui-monospace,Menlo,Consolas,monospace; letter-spacing:.14em; color:var(--green); } .status:before { content:"● "; animation:pulse 1.4s infinite; }
+  @keyframes pulse { 50% { opacity:.3; } }
+  .panel { position:relative; background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:16px 18px; }
+  .panel:before, .panel:after { content:""; position:absolute; width:10px; height:10px; border-color:var(--cyan); border-style:solid; }
+  .panel:before { top:-1px; left:-1px; border-width:2px 0 0 2px; } .panel:after { bottom:-1px; right:-1px; border-width:0 2px 2px 0; }
+  .rank { margin-top:18px; display:grid; grid-template-columns:auto 1fr auto; gap:20px; align-items:center; }
+  .badge { width:96px; height:96px; display:grid; place-items:center; font-size:46px; color:var(--cyan); border:2px solid var(--cyan); clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+    background:radial-gradient(circle, rgba(34,211,238,.25), rgba(34,211,238,.04)); text-shadow:0 0 16px var(--cyan); }
+  .k { font:700 11px ui-monospace,Menlo,Consolas,monospace; letter-spacing:.16em; color:var(--muted); }
+  .rname { font:800 28px ui-monospace,Menlo,Consolas,monospace; letter-spacing:.06em; color:#fff; margin:2px 0 8px; }
+  .track { height:8px; background:#0f1d2c; border:1px solid var(--line); } .fill { height:100%; background:linear-gradient(90deg,var(--cyan),var(--violet)); box-shadow:0 0 10px rgba(34,211,238,.5); transition:width .8s; }
+  .sub { font:12px ui-monospace,Menlo,Consolas,monospace; color:var(--muted); margin-top:6px; }
+  .xpn { text-align:right; } .xpn .n { font:800 34px ui-monospace,Menlo,Consolas,monospace; color:var(--cyan); text-shadow:0 0 14px rgba(34,211,238,.5); }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:14px; }
+  .stat .v { font:800 22px ui-monospace,Menlo,Consolas,monospace; color:#fff; margin-top:2px; }
+  h2 { font:800 13px ui-monospace,Menlo,Consolas,monospace; letter-spacing:.2em; color:var(--cyan); margin:30px 0 12px; display:flex; align-items:center; gap:10px; }
+  h2:after { content:""; flex:1; height:1px; background:var(--line); }
+  .threat { border-left:3px solid var(--red); margin-bottom:12px; }
+  .thead { display:flex; align-items:center; gap:14px; }
+  .ticon { width:54px; height:54px; display:grid; place-items:center; font-size:28px; color:var(--red); border:2px solid var(--red); border-radius:50%; box-shadow:0 0 14px rgba(255,59,92,.4); flex:none; }
+  .tname { font:800 15px ui-monospace,Menlo,Consolas,monospace; letter-spacing:.08em; color:var(--red); }
+  .ttitle { font-weight:700; color:#fff; } .texp { color:#a9bccf; margin-top:2px; }
+  .q { font:700 13px ui-monospace,Menlo,Consolas,monospace; color:var(--cyan); margin:12px 0 6px; }
+  .atk { display:flex; gap:10px; align-items:center; width:100%; text-align:left; margin:6px 0; padding:10px 12px; background:#0b1320; border:1px solid var(--line); color:var(--text); font:600 14px system-ui; cursor:pointer; border-radius:3px; }
+  .atk .key { font:700 12px ui-monospace,Menlo,Consolas,monospace; color:var(--cyan); border:1px solid var(--cyan); padding:1px 6px; border-radius:2px; }
+  .atk:hover { border-color:var(--cyan); box-shadow:0 0 12px rgba(34,211,238,.2); } .atk:disabled { opacity:.5; cursor:default; box-shadow:none; }
+  .res { margin-top:10px; font:700 13px ui-monospace,Menlo,Consolas,monospace; } .win { color:var(--green); } .lose { color:var(--amber); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:12px; }
+  .arch { text-align:center; } .arch .i { font-size:30px; color:var(--muted); filter:grayscale(1); }
+  .arch .n { font:800 12px ui-monospace,Menlo,Consolas,monospace; letter-spacing:.08em; color:#c3d2e0; margin-top:4px; }
+  .arch .s { display:inline-block; margin-top:6px; font:700 10px ui-monospace,Menlo,Consolas,monospace; letter-spacing:.16em; color:var(--green); border:1px solid var(--green); padding:1px 6px; }
+  .ach { display:flex; gap:12px; align-items:center; } .ach .i { width:40px; height:40px; flex:none; display:grid; place-items:center; font:800 18px ui-monospace,Menlo,Consolas,monospace; border:1px solid var(--violet); color:var(--violet); border-radius:3px; }
+  .ach .n { font-weight:700; color:#fff; } .ach .h { font-size:12px; color:var(--muted); }
+  .ach.locked { opacity:.35; } .ach.locked .i { border-color:var(--muted); color:var(--muted); }
+  .empty { color:var(--muted); font:12px ui-monospace,Menlo,Consolas,monospace; text-align:center; padding:16px; }
+  .log { font:12.5px ui-monospace,Menlo,Consolas,monospace; } .log .row { display:flex; gap:12px; padding:8px 0; border-bottom:1px solid #12233a; }
+  .log .t { color:var(--muted); white-space:nowrap; } .log .x { margin-left:auto; color:var(--green); white-space:nowrap; }
+  .run { margin-top:14px; display:grid; grid-template-columns:repeat(4,auto) 1fr; gap:26px; align-items:center; border-color:#2b1f55; }
+  .run .v { font:800 22px ui-monospace,Menlo,Consolas,monospace; color:#fff; } .run .sh { color:var(--cyan); letter-spacing:.2em; }
+  .perkchips { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+  .pchip { border:1px solid var(--violet); color:#e9d5ff; border-radius:3px; padding:4px 8px; font:700 11px ui-monospace,Menlo,Consolas,monospace; letter-spacing:.06em; }
+  .choose { margin-top:12px; border:1px solid var(--violet); background:rgba(168,85,247,.08); }
+  .perks { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:10px; }
+  .perk { background:#0b1320; border:1px solid var(--violet); color:#e9d5ff; border-radius:4px; padding:12px; cursor:pointer; text-align:center; font:600 13px system-ui; }
+  .perk:hover { background:rgba(168,85,247,.18); } .perk .pi { font-size:26px; } .perk .pn { font:800 12px ui-monospace,Menlo,Consolas,monospace; letter-spacing:.08em; color:#fff; margin:4px 0; } .perk .pd { color:#b9a8d9; font-size:12px; }
+  .hist { font:12px ui-monospace,Menlo,Consolas,monospace; color:var(--muted); margin-top:10px; }
+  .atk.struck { text-decoration:line-through; opacity:.35; }
+  .dscan { border-left:3px solid var(--cyan); background:#0b1320; padding:8px 12px; margin:10px 0 4px; font-size:13px; }
+  @media (max-width:700px) { .rank { grid-template-columns:1fr; text-align:center; } .badge { margin:0 auto; } .xpn { text-align:center; } .stats { grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><div class="logo">POCKET<span>PROOF</span> // GUARDIAN HQ</div><div class="status" id="who">ONLINE</div></div>
+
+  <div class="panel rank">
+    <div class="badge" id="badge">▲</div>
+    <div>
+      <div class="k">CURRENT RANK</div>
+      <div class="rname" id="rname">RECRUIT</div>
+      <div class="track"><div class="fill" id="fill" style="width:0"></div></div>
+      <div class="sub" id="sub"></div>
+    </div>
+    <div class="xpn"><div class="k">TOTAL XP</div><div class="n" id="xpn">0</div></div>
+  </div>
+
+  <div class="stats">
+    <div class="panel stat"><div class="k">LEFT THIS WEEK</div><div class="v" id="week">–</div></div>
+    <div class="panel stat"><div class="k">BALANCE</div><div class="v" id="bal">–</div></div>
+    <div class="panel stat"><div class="k">THREATS NEUTRALISED</div><div class="v" id="kills">–</div></div>
+    <div class="panel stat"><div class="k">ACHIEVEMENTS</div><div class="v" id="achn">–</div></div>
+  </div>
+
+  <h2>CURRENT RUN</h2>
+  <div class="panel run" id="runp">
+    <div><div class="k">RUN</div><div class="v" id="rn">#1</div></div>
+    <div><div class="k">DEPTH</div><div class="v" id="rd">0</div></div>
+    <div><div class="k">SHIELDS</div><div class="v sh" id="rs">◆◆◆</div></div>
+    <div><div class="k">BEST DEPTH</div><div class="v" id="rb">0</div></div>
+    <div class="perkchips" id="rp"></div>
+  </div>
+  <div id="choose"></div>
+  <div class="hist" id="rh"></div>
+
+  <h2>ACTIVE THREATS</h2>
+  <div id="battles"></div>
+
+  <h2>THREAT ARCHIVE</h2>
+  <div class="grid" id="trophies"></div>
+
+  <h2>ACHIEVEMENTS</h2>
+  <div class="grid" id="badges"></div>
+
+  <h2>ACTIVITY LOG</h2>
+  <div class="panel log" id="log"></div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const gbp = (p) => '£' + (p / 100).toFixed(2);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  let busy = false;
+
+  async function fight(seq, choice, card) {
+    busy = true;
+    card.querySelectorAll('.atk').forEach((b) => (b.disabled = true));
+    const r = await fetch('/api/quiz', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ seq, choice }) }).then((x) => x.json());
+    card.append(el('div', 'res ' + (r.correct ? 'win' : 'lose'), r.correct ? `THREAT NEUTRALISED · +${r.xp} XP · Tip: ${r.tip}` : `THREAT EVADED · correct answer: "${r.rightAnswer}" · +${r.xp} XP · Tip: ${r.tip}`));
+    if (r.events?.length) card.append(el('div', 'res', r.events.join(' · ')));
+    if (r.runEnded) card.append(el('div', 'res lose', `✖ RUN #${r.runEnded.n} ENDED AT DEPTH ${r.runEnded.depth} · NEW RUN STARTED`));
+    setTimeout(() => { busy = false; refresh(); }, 2600);
+  }
+
+  async function refresh() {
+    if (busy) return;
+    const g = await fetch('/api/game').then((r) => r.json());
+    $('who').textContent = `OPERATOR: ${g.child.toUpperCase()}`;
+    $('badge').textContent = g.level.pet;
+    $('rname').textContent = g.level.name.toUpperCase();
+    $('xpn').textContent = g.xp;
+    $('fill').style.width = Math.round(g.progress * 100) + '%';
+    $('sub').textContent = g.next ? `${g.next.xpToGo} XP to ${g.next.name.toUpperCase()}` : 'MAX RANK REACHED';
+    $('week').textContent = gbp(g.weekly.left);
+    $('bal').textContent = gbp(g.balance);
+    $('kills').textContent = g.trophies.length;
+    $('achn').textContent = `${g.badges.filter((b) => b.earned).length}/${g.badges.length}`;
+
+    const R = g.run;
+    $('rn').textContent = '#' + R.n; $('rd').textContent = R.depth; $('rb').textContent = R.best;
+    $('rs').textContent = '◆'.repeat(Math.max(0, R.shields)) + '◇'.repeat(Math.max(0, R.maxShields - R.shields));
+    const rp = $('rp'); rp.replaceChildren(); (R.perkInfo || []).forEach((p) => rp.append(el('span', 'pchip', `${p.icon} ${p.name.toUpperCase()}`)));
+    if (!R.perkInfo?.length) rp.append(el('span', 'k', 'NO PERKS EQUIPPED'));
+    const ch = $('choose'); ch.replaceChildren();
+    if (R.choice?.length) {
+      const box = el('div', 'panel choose'); box.append(el('div', 'q', `▲ DEPTH ${R.depth} REACHED · CHOOSE A PERK`));
+      const grid = el('div', 'perks');
+      R.choice.forEach((p) => { const b = el('button', 'perk'); b.append(el('div', 'pi', p.icon), el('div', 'pn', p.name.toUpperCase()), el('div', 'pd', p.desc));
+        b.onclick = async () => { busy = true; await fetch('/api/perk', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: p.id }) }); busy = false; refresh(); }; grid.append(b); });
+      box.append(grid); ch.append(box);
+    }
+    $('rh').textContent = R.history?.length ? 'PAST RUNS: ' + R.history.map((h) => `#${h.n} depth ${h.depth}`).join(' · ') : '';
+
+    const bt = $('battles'); bt.replaceChildren();
+    if (!g.pending.length) bt.append(Object.assign(el('div', 'panel empty', 'NO ACTIVE THREATS · MONITORING')));
+    for (const p of g.pending) {
+      const L = p.lesson, card = el('div', 'panel threat'), head = el('div', 'thead');
+      head.append(el('div', 'ticon', L.monster.emoji));
+      const t = el('div'); t.append(el('div', 'tname', L.monster.name), el('div', 'ttitle', L.title), el('div', 'texp', L.explain)); head.append(t);
+      card.append(head, el('div', 'q', `› NEUTRALISE: ${L.question}`));
+      if (p.assist?.tip) card.append(el('div', 'dscan', `🔍 DEEP SCAN: ${p.assist.tip}`));
+      L.options.forEach((o, i) => {
+        const struck = p.assist?.eliminated === i;
+        const b = el('button', 'atk' + (struck ? ' struck' : '')); b.append(el('span', 'key', 'ABCD'[i] || '?'), document.createTextNode(o + (struck ? ' · struck out by Hint Module' : '')));
+        if (struck) b.disabled = true; else b.onclick = () => fight(p.seq, i, card);
+        card.append(b);
+      });
+      bt.append(card);
+    }
+
+    const tr = $('trophies'); tr.replaceChildren();
+    if (!g.trophies.length) tr.append(el('div', 'panel empty', 'NO THREATS ARCHIVED YET'));
+    for (const m of g.trophies) { const c = el('div', 'panel arch'); c.append(el('div', 'i', m.emoji), el('div', 'n', m.name), el('div', 's', 'NEUTRALISED')); tr.append(c); }
+
+    const bd = $('badges'); bd.replaceChildren();
+    for (const b of g.badges) { const c = el('div', 'panel ach' + (b.earned ? '' : ' locked')); const txt = el('div'); txt.append(el('div', 'n', b.name), el('div', 'h', b.earned ? 'Unlocked' : b.how)); c.append(el('div', 'i', b.emoji), txt); bd.append(c); }
+
+    const lg = $('log'); lg.replaceChildren();
+    if (!g.events.length) lg.append(el('div', 'empty', 'NO ACTIVITY YET'));
+    for (const e of g.events) {
+      const r = el('div', 'row');
+      r.append(el('span', 't', new Date(e.time).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })), el('span', null, e.text));
+      if (e.xp) r.append(el('span', 'x', `+${e.xp} XP`));
+      lg.append(r);
+    }
+  }
+  refresh(); setInterval(refresh, 3000);
+</script>
+</body>
+</html>

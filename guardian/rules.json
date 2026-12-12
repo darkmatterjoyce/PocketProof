@@ -1,0 +1,20 @@
+{
+  "child": "Sam",
+  "approvedSites": [
+    { "domain": "cornerbookshop.localhost", "name": "Corner Bookshop (demo)" },
+    { "domain": "gamezone.localhost", "name": "GameZone (demo)" },
+    { "domain": "brickandblock.localhost", "name": "Brick and Block Toys (demo)" },
+    { "domain": "waterstones.com", "name": "Waterstones" },
+    { "domain": "lego.com", "name": "LEGO" },
+    { "domain": "smythstoys.com", "name": "Smyths Toys" },
+    { "domain": "whsmith.co.uk", "name": "WHSmith" }
+  ],
+  "blockLootBoxes": true,
+  "blockGambling": true,
+  "blockSubscriptions": true,
+  "blockedCategories": ["in-game currency", "sweets", "energy drinks"],
+  "maxPerPurchasePence": 1500,
+  "weeklyLimitPence": 3000,
+  "startingBalancePence": 4000,
+  "noSpendingBetween": { "from": "20:00", "to": "07:00", "timeZone": "Europe/London" }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "computeworks-solanakit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Solana, typed tool and confidential compute primitives for ComputeWorks Track 3",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --disable-warning=ExperimentalWarning --test tests/*.test.ts",
+    "starter": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env examples/starter/agent.ts",
+    "pp:setup": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env pocketproof/setup.ts",
+    "pp:guard": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env pocketproof/guard.ts",
+    "pp:chat": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env pocketproof/agent.ts",
+    "pp:demo": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env pocketproof/demo.ts",
+    "pp:verify": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env pocketproof/verify.ts",
+    "guardian": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env guardian/server.ts",
+    "guardian:test": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env guardian/attacks.ts",
+    "guardian:redteam": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env guardian/redteam.ts"
+  },
+  "dependencies": {
+    "@solana-program/memo": "0.16.0",
+    "@solana-program/system": "0.16.0",
+    "@solana/kit": "8.6.0",
+    "@solana/sysvars": "8.6.0",
+    "openai": "7.65.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "prettier": "3.10.1",
+    "typescript": "7.0.2"
+  }
+}

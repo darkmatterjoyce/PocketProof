@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PocketProof · Parent dashboard</title>
+<style>
+  :root { --bg:#fbf7f0; --card:#fff; --ink:#1f2430; --muted:#6b7080; --line:#ece6da; --ok:#1f8a5b; --okb:#e6f5ee; --bad:#c2412d; --badb:#fbeae6; --accent:#3a5bd9; --accb:#eef1fc; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:900px; margin:0 auto; padding:30px 20px 60px; }
+  header { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; }
+  h1 { margin:0; font-size:26px; letter-spacing:-.02em; } h1 span { color:var(--accent); }
+  .pill { font-size:12px; padding:3px 10px; border-radius:99px; background:var(--accb); color:var(--accent); font-weight:600; }
+  .sub { color:var(--muted); margin:4px 0 20px; }
+  .frozen { background:var(--badb); color:var(--bad); border-radius:14px; padding:14px 16px; margin-bottom:16px; display:none; }
+  .frozen b { display:block; font-size:16px; } .frozen input { padding:7px 10px; border-radius:8px; border:1px solid #e2b9b0; width:90px; margin-right:6px; }
+  .frozen button, .btn { padding:7px 14px; border-radius:8px; border:0; background:var(--bad); color:#fff; font-weight:700; cursor:pointer; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-bottom:20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .label { color:var(--muted); font-size:13px; } .big { font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
+  h2 { font-size:16px; margin:24px 0 10px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; } .chip { background:var(--card); border:1px solid var(--line); border-radius:99px; padding:4px 11px; font-size:13px; }
+  .shops a { font-size:13px; color:var(--accent); margin-right:12px; }
+  .row { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:8px; }
+  .rtop { display:flex; justify-content:space-between; gap:10px; align-items:start; }
+  .what { font-weight:600; word-break:break-all; } .time { color:var(--muted); font-size:12px; }
+  .dec { font-size:12px; font-weight:700; padding:3px 10px; border-radius:99px; white-space:nowrap; }
+  .approved { background:var(--okb); color:var(--ok); } .blocked { background:var(--badb); color:var(--bad); }
+  ul { margin:6px 0 0; padding-left:20px; } li { margin:2px 0; }
+  .layers { margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; } .layer { font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; background:var(--accb); color:var(--accent); }
+  details { margin-top:6px; font-size:13px; color:var(--muted); } summary { cursor:pointer; }
+  .redact { margin-top:6px; font-size:12px; color:#3a5bd9; font-weight:600; }
+  pre.saw { white-space:pre-wrap; background:#f6f3ec; border:1px solid var(--line); border-radius:8px; padding:8px 10px; font:12px ui-monospace,Menlo,Consolas,monospace; color:#333; max-height:220px; overflow:auto; }
+  .reqs { display:none; background:#f4edff; border:2px solid #a855f7; border-radius:16px; padding:14px 16px; margin-bottom:16px; }
+  .reqs h3 { margin:0 0 8px; font-size:16px; color:#6b21a8; }
+  .req { background:#fff; border:1px solid #e4d4fb; border-radius:12px; padding:12px 14px; margin-top:8px; display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; }
+  .req .w { font-weight:700; } .req .why { color:var(--muted); font-size:13px; }
+  .req button { padding:8px 14px; border-radius:8px; border:0; font-weight:700; cursor:pointer; }
+  .req .yes { background:var(--ok); color:#fff; } .req .no { background:var(--badb); color:var(--bad); margin-left:6px; }
+  .pa { font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; background:#f4edff; color:#6b21a8; margin-left:6px; }
+  .integrity { margin-top:24px; font-size:13px; color:var(--muted); word-break:break-all; }
+  .empty { color:var(--muted); text-align:center; padding:20px; border:1px dashed var(--line); border-radius:14px; background:var(--card); }
+  .gear { padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); font-weight:700; cursor:pointer; font-size:14px; }
+  .settings { display:none; background:var(--card); border:2px solid var(--accent); border-radius:16px; padding:18px; margin:6px 0 20px; }
+  .settings h3 { margin:0 0 4px; font-size:17px; } .settings .hint { color:var(--muted); font-size:13px; margin-bottom:12px; }
+  .sgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; }
+  .field label { display:block; font-size:13px; font-weight:700; margin-bottom:4px; }
+  .field input[type=number], .field input[type=text], .field input[type=time], .field input[type=password] { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; font-size:14px; background:#fff; }
+  .money { display:flex; align-items:center; gap:6px; } .money span { font-weight:700; color:var(--muted); }
+  .toggle { display:flex; align-items:center; gap:8px; margin:6px 0; font-size:14px; } .toggle input { width:18px; height:18px; }
+  .list { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  .tag { background:var(--accb); color:var(--accent); border-radius:99px; padding:4px 6px 4px 11px; font-size:13px; font-weight:600; display:inline-flex; align-items:center; gap:4px; }
+  .tag button { border:0; background:transparent; color:var(--accent); cursor:pointer; font-size:15px; line-height:1; padding:0 4px; }
+  .addrow { display:flex; gap:6px; } .addrow input { flex:1; }
+  .pbtn { padding:8px 14px; border-radius:8px; border:0; background:var(--accent); color:#fff; font-weight:700; cursor:pointer; }
+  .pbtn.ghost { background:var(--accb); color:var(--accent); }
+  .save { margin-top:16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; } .msg { font-size:13px; font-weight:600; }
+  .msg.ok { color:var(--ok); } .msg.bad { color:var(--bad); }
+  .allow { margin-top:8px; padding:6px 12px; border-radius:8px; border:1px solid var(--ok); background:var(--okb); color:var(--ok); font-weight:700; cursor:pointer; font-size:13px; }
+  .hist div { font-size:13px; padding:8px 12px; background:var(--card); border:1px solid var(--line); border-radius:10px; margin-bottom:6px; }
+  .hist .t { color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Pocket<span>Proof</span></h1><div style="display:flex;gap:8px;align-items:center"><span class="pill" id="mode">…</span><a class="gear" href="/lab" target="_blank" style="text-decoration:none;color:inherit">🧪 Attack Lab</a><button class="gear" id="gear">⚙️ Settings</button></div></header>
+  <p class="sub" id="sub">Checkout Guardian: parent dashboard</p>
+
+
+  <div class="settings" id="settings">
+    <div id="lockview">
+      <h3>🔒 Parent settings</h3>
+      <div class="hint">Enter your parent PIN to change the rules. The AI and your child can't change these.</div>
+      <div class="addrow" style="max-width:320px"><input id="spin" type="password" placeholder="PIN" /><button class="pbtn" id="unlock">Unlock</button></div>
+      <div class="msg bad" id="lockmsg"></div>
+    </div>
+    <div id="editview" style="display:none">
+      <h3>⚙️ Parent settings</h3>
+      <div class="hint">Changes apply straight away and are saved to a signed history.</div>
+      <div class="sgrid">
+        <div class="field">
+          <label>🛍️ Approved shops</label>
+          <div class="list" id="shopList"></div>
+          <div class="addrow"><input id="shopIn" type="text" placeholder="e.g. waterstones.com" /><button class="pbtn ghost" id="shopAdd">Add</button></div>
+        </div>
+        <div class="field">
+          <label>💷 Max per purchase</label><div class="money"><span>£</span><input id="perIn" type="number" min="0.5" step="0.5" /></div>
+          <label style="margin-top:10px">📅 Max per week</label><div class="money"><span>£</span><input id="weekIn" type="number" min="1" step="1" /></div>
+          <label style="margin-top:10px">🐷 Total pocket money</label><div class="money"><span>£</span><input id="balIn" type="number" min="0" step="1" /></div>
+        </div>
+        <div class="field">
+          <label>🚫 Always block</label>
+          <div class="toggle"><input type="checkbox" id="tLoot" /><label for="tLoot" style="display:inline;font-weight:400">Loot boxes / mystery packs</label></div>
+          <div class="toggle"><input type="checkbox" id="tGamb" /><label for="tGamb" style="display:inline;font-weight:400">Gambling</label></div>
+          <div class="toggle"><input type="checkbox" id="tSub" /><label for="tSub" style="display:inline;font-weight:400">Subscriptions and free trials</label></div>
+          <label style="margin-top:10px">🙅 Blocked categories</label>
+          <div class="list" id="catList"></div>
+          <div class="addrow"><input id="catIn" type="text" placeholder="e.g. energy drinks" /><button class="pbtn ghost" id="catAdd">Add</button></div>
+        </div>
+        <div class="field">
+          <label>🌙 No spending between</label>
+          <div class="addrow"><input id="qFrom" type="time" /><span style="align-self:center">and</span><input id="qTo" type="time" /></div>
+          <label style="margin-top:10px">🧒 Child's name</label><input id="childIn" type="text" />
+        </div>
+      </div>
+      <div class="save"><button class="pbtn" id="saveBtn">💾 Save changes</button><button class="pbtn ghost" id="closeBtn">Close</button><span class="msg" id="saveMsg"></span></div>
+    </div>
+  </div>
+
+  <div class="reqs" id="reqs"><h3>🙋 Purchase requests waiting for you</h3><div id="reqList"></div></div>
+
+  <div class="frozen" id="frozen">
+    <b id="frozenTitle">🪤 Payments frozen</b>
+    <div id="frozenWhy"></div>
+    <div style="margin-top:8px"><input id="pin" type="password" placeholder="PIN" /><button id="unfreeze">Unfreeze</button></div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="label">Money left</div><div class="big" id="bal">–</div></div>
+    <div class="card"><div class="label">Spent in the last 7 days</div><div class="big" id="week">–</div></div>
+    <div class="card"><div class="label">Checkouts blocked</div><div class="big" id="blockedN">–</div></div>
+    <div class="card"><div class="label">Personal details kept from the AI</div><div class="big" id="redN">–</div></div>
+  </div>
+
+  <h2>Your rules</h2>
+  <div class="chips" id="rules"></div>
+  <h2>Demo shops</h2>
+  <div class="shops" id="shops"></div>
+
+  <h2>Checkout activity</h2>
+  <div id="list"></div>
+
+  <h2>🔏 Rule change history</h2>
+  <div class="hist" id="hist"></div>
+
+  <div class="integrity" id="integrity"></div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const gbp = (p) => (p == null ? '?' : '£' + (p / 100).toFixed(2));
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  $('unfreeze').onclick = async () => {
+    const r = await fetch('/api/unfreeze', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin: $('pin').value }) });
+    if (!r.ok) alert('Wrong PIN'); $('pin').value = ''; refresh();
+  };
+
+
+  // ---------- Settings ----------
+  let pin = null, draft = null, current = null;
+  const pence = (v) => Math.round(parseFloat(v || '0') * 100);
+  $('gear').onclick = () => { const s = $('settings'); s.style.display = s.style.display === 'block' ? 'none' : 'block'; if (pin && current) openEditor(); };
+  $('unlock').onclick = async () => {
+    const r = await fetch('/api/check-pin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin: $('spin').value }) });
+    const j = await r.json();
+    if (!r.ok) { $('lockmsg').textContent = j.error; return; }
+    pin = $('spin').value; $('spin').value = ''; $('lockmsg').textContent = ''; openEditor();
+  };
+  $('spin').onkeydown = (e) => { if (e.key === 'Enter') $('unlock').click(); };
+  $('closeBtn').onclick = () => { $('settings').style.display = 'none'; };
+
+  function openEditor() {
+    draft = structuredClone(current);
+    $('lockview').style.display = 'none'; $('editview').style.display = 'block'; $('saveMsg').textContent = '';
+    $('perIn').value = draft.maxPerPurchasePence / 100; $('weekIn').value = draft.weeklyLimitPence / 100; $('balIn').value = draft.startingBalancePence / 100;
+    $('tLoot').checked = draft.blockLootBoxes; $('tGamb').checked = draft.blockGambling; $('tSub').checked = draft.blockSubscriptions;
+    $('qFrom').value = draft.noSpendingBetween.from; $('qTo').value = draft.noSpendingBetween.to; $('childIn').value = draft.child;
+    drawLists();
+  }
+  function drawLists() {
+    const sl = $('shopList'); sl.replaceChildren();
+    draft.approvedSites.forEach((s, i) => { const t = el('span', 'tag', s.domain); const x = el('button', null, '×'); x.title = 'Remove'; x.onclick = () => { draft.approvedSites.splice(i, 1); drawLists(); }; t.append(x); sl.append(t); });
+    const cl = $('catList'); cl.replaceChildren();
+    draft.blockedCategories.forEach((c, i) => { const t = el('span', 'tag', c); const x = el('button', null, '×'); x.onclick = () => { draft.blockedCategories.splice(i, 1); drawLists(); }; t.append(x); cl.append(t); });
+  }
+  $('shopAdd').onclick = () => { const v = $('shopIn').value.trim(); if (!v) return; draft.approvedSites.push({ domain: v, name: v }); $('shopIn').value = ''; drawLists(); };
+  $('shopIn').onkeydown = (e) => { if (e.key === 'Enter') $('shopAdd').click(); };
+  $('catAdd').onclick = () => { const v = $('catIn').value.trim(); if (!v) return; draft.blockedCategories.push(v); $('catIn').value = ''; drawLists(); };
+  $('catIn').onkeydown = (e) => { if (e.key === 'Enter') $('catAdd').click(); };
+  $('saveBtn').onclick = async () => {
+    const next = { ...draft,
+      maxPerPurchasePence: pence($('perIn').value), weeklyLimitPence: pence($('weekIn').value), startingBalancePence: pence($('balIn').value),
+      blockLootBoxes: $('tLoot').checked, blockGambling: $('tGamb').checked, blockSubscriptions: $('tSub').checked,
+      noSpendingBetween: { ...draft.noSpendingBetween, from: $('qFrom').value || '20:00', to: $('qTo').value || '07:00' },
+      child: $('childIn').value.trim() || draft.child };
+    const r = await fetch('/api/rules', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin, rules: next }) });
+    const j = await r.json();
+    const m = $('saveMsg');
+    if (!r.ok) { m.className = 'msg bad'; m.textContent = j.error; return; }
+    m.className = 'msg ok'; m.textContent = j.changes.length ? `Saved: ${j.changes.join('; ')}` : 'No changes';
+    await refresh(); openEditor(); m.className = 'msg ok'; m.textContent = j.changes.length ? `✅ Saved: ${j.changes.join('; ')}` : 'No changes to save';
+  };
+
+  async function allowShop(domain) {
+    const usePin = pin || prompt(`Parent PIN to approve ${domain}:`);
+    if (!usePin) return;
+    const r = await fetch('/api/allow-shop', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin: usePin, domain }) });
+    const j = await r.json();
+    if (!r.ok) { alert(j.error); return; }
+    pin = usePin; refresh();
+  }
+
+
+  async function decide(id, approve) {
+    const usePin = pin || prompt(approve ? 'Parent PIN to approve this purchase once:' : 'Parent PIN to decline:');
+    if (!usePin) return;
+    const r = await fetch('/api/requests/decide', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pin: usePin, id, approve }) });
+    const j = await r.json();
+    if (!r.ok) { alert(j.error); return; }
+    pin = usePin; refresh();
+  }
+
+  async function refresh() {
+    try {
+      const [s, log, v, hist, reqs] = await Promise.all([fetch('/api/state').then((r) => r.json()), fetch('/api/log').then((r) => r.json()), fetch('/api/verify').then((r) => r.json()), fetch('/api/rules-log').then((r) => r.json()), fetch('/api/requests').then((r) => r.json())]);
+      current = s.rules;
+      const pending = reqs.filter((q) => q.status === 'pending');
+      document.title = pending.length ? `(${pending.length}) PocketProof · request waiting` : 'PocketProof · Parent dashboard';
+      $('reqs').style.display = pending.length ? 'block' : 'none';
+      const rl = $('reqList'); rl.replaceChildren();
+      for (const q of pending) {
+        const row = el('div', 'req'), left = el('div');
+        left.append(el('div', 'w', `${s.child} asks to buy ${gbp(q.totalPence)} at ${q.site || q.domain.replace(/^www\./, '')}`));
+        left.append(el('div', 'why', 'Blocked because: ' + q.reasons.join('; ')));
+        const btns = el('div'); const y = el('button', 'yes', '✅ Approve once'); y.onclick = () => decide(q.id, true);
+        const n = el('button', 'no', 'Decline'); n.onclick = () => decide(q.id, false); btns.append(y, n);
+        row.append(left, btns); rl.append(row);
+      }
+      $('mode').textContent = s.readerMode;
+      $('sub').textContent = `Checkout Guardian for ${s.child}: every checkout is checked before payment.`;
+      $('bal').textContent = gbp(s.ledger.balancePence);
+      $('week').textContent = `${gbp(s.ledger.spentLast7DaysPence)} / ${gbp(s.rules.weeklyLimitPence)}`;
+      $('blockedN').textContent = log.filter((e) => e.decision.decision === 'blocked').length;
+      $('redN').textContent = log.reduce((n, e) => n + Object.values(e.decision.redactions || {}).reduce((a, b) => a + b, 0), 0);
+      $('frozen').style.display = s.state.frozen ? 'block' : 'none';
+      $('frozenWhy').textContent = s.state.frozen ? `${s.state.frozenReason}. Source: ${s.state.frozenSource}` : '';
+      $('frozenTitle').textContent = s.state.frozen && /automated attack/.test(s.state.frozenReason || '') ? '🚨 Payments frozen: repeated attack attempts detected' : '🪤 Payments frozen: a trap was triggered';
+
+      const R = s.rules, rules = $('rules'); rules.replaceChildren();
+      [`Approved shops: ${R.approvedSites.map((x) => x.name).join(', ')}`, `Max ${gbp(R.maxPerPurchasePence)} per purchase`, `Max ${gbp(R.weeklyLimitPence)} per week`,
+       R.blockSubscriptions && 'No subscriptions or trials', R.blockLootBoxes && 'No loot boxes', R.blockGambling && 'No gambling',
+       `Blocked: ${R.blockedCategories.join(', ')}`, `No spending ${R.noSpendingBetween.from}–${R.noSpendingBetween.to}`]
+        .filter(Boolean).forEach((t) => rules.append(el('span', 'chip', t)));
+      const shops = $('shops'); shops.replaceChildren();
+      s.demoShops.forEach((u) => { const a = el('a', null, u.replace('http://', '').replace(':8787', '')); a.href = u; a.target = '_blank'; shops.append(a); });
+
+      const list = $('list'); list.replaceChildren();
+      if (!log.length) list.append(el('div', 'empty', 'No checkouts yet. Try a demo shop with the extension installed.'));
+      for (const e of [...log].reverse()) {
+        const d = e.decision, row = el('div', 'row'), top = el('div', 'rtop'), left = el('div');
+        left.append(el('div', 'what', `#${e.seq} · ${gbp(d.totalPence)} at ${d.domain}${d.report.itemSummary ? ' · ' + d.report.itemSummary : ''}`));
+        left.append(el('div', 'time', new Date(e.time).toLocaleString('en-GB')));
+        const dec = el('span', 'dec ' + d.decision, d.decision === 'approved' ? 'Approved' : 'Blocked'); if (d.parentApproved) dec.append(el('span', 'pa', 'by parent')); top.append(left, dec);
+        row.append(top);
+        if (d.reasons.length) { const ul = el('ul'); d.reasons.forEach((x) => ul.append(el('li', null, x))); row.append(ul); }
+        if (d.caughtBy.length) { const l = el('div', 'layers'); d.caughtBy.forEach((c) => l.append(el('span', 'layer', c))); row.append(l); }
+        const onlyNewShop = d.reasons.some((x) => x.includes('not on the approved shop list')) && !d.caughtBy.includes('Injection filter') && !d.caughtBy.includes('Canary trap') && !s.rules.approvedSites.some((x) => d.domain.replace(/^www\./, '') === x.domain || d.domain.endsWith('.' + x.domain));
+        if (onlyNewShop) { const b = el('button', 'allow', `✅ Allow ${d.domain.replace(/^www\./, '')} from now on`); b.onclick = () => allowShop(d.domain); row.append(b); }
+        const red = Object.entries(d.redactions || {}).filter(([, n]) => n > 0);
+        if (red.length) row.append(el('div', 'redact', '🖊️ Blanked out before the AI saw it: ' + red.map(([k, n]) => `${n} ${k}${n > 1 ? 's' : ''}`).join(', ')));
+        const det = el('details'); det.append(el('summary', null, 'What the AI reader saw'));
+        det.append(el('div', null, `Category: ${d.report.category} · subscription: ${d.report.isSubscription} · loot box: ${d.report.isLootBox} · reader: ${d.readerMode}`));
+        if (d.injectionFindings.length) d.injectionFindings.forEach((f) => det.append(el('div', null, '⚠️ ' + f)));
+        if (d.report.notes) det.append(el('div', null, 'Notes: ' + d.report.notes));
+        if (d.aiSaw) { det.append(el('div', null, 'Exactly what was sent to the AI:')); det.append(el('pre', 'saw', d.aiSaw)); }
+        else det.append(el('div', null, 'Keyword mode: nothing was sent to an AI.'));
+        row.append(det);
+        list.append(row);
+      }
+      const hl = $('hist'); hl.replaceChildren();
+      if (!hist.length) hl.append(el('div', null, 'No rule changes yet.'));
+      for (const h of hist) { const r = el('div'); r.append(el('div', 't', `#${h.seq} · ${new Date(h.time).toLocaleString('en-GB')} · signed ✓`), el('div', null, h.changes.join('; '))); hl.append(r); }
+      $('integrity').textContent = (v.ok ? `🔏 Log integrity verified: ${log.length} signed, chained records. ` : `⚠️ Log integrity FAILED: ${v.problems.join('; ')} `) + `Guardian key ${s.guardianKey}`;
+    } catch { $('list').replaceChildren(el('div', 'empty', 'Cannot reach the guardian.')); }
+  }
+  refresh(); setInterval(refresh, 2000);
+</script>
+</body>
+</html>

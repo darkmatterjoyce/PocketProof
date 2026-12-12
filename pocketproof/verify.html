@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PocketProof · Parent view</title>
+<style>
+  :root {
+    --bg: #fbf7f0; --card: #ffffff; --ink: #1f2430; --muted: #6b7080; --line: #ece6da;
+    --ok: #1f8a5b; --ok-bg: #e6f5ee; --bad: #c2412d; --bad-bg: #fbeae6; --accent: #3a5bd9;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 20px 60px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .mode { font-size: 12px; padding: 3px 10px; border-radius: 99px; background: #eef1fc; color: var(--accent); font-weight: 600; }
+  .sub { color: var(--muted); margin: 4px 0 24px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .card .label { color: var(--muted); font-size: 13px; }
+  .card .big { font-size: 26px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; border-radius: 99px; background: var(--line); margin-top: 10px; overflow: hidden; }
+  .bar > div { height: 100%; background: var(--accent); border-radius: 99px; }
+  h2 { font-size: 16px; margin: 28px 0 10px; }
+  .rules { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rule { background: var(--card); border: 1px solid var(--line); border-radius: 99px; padding: 5px 12px; font-size: 13px; }
+  .summary { border-radius: 14px; padding: 14px 16px; font-weight: 600; margin-bottom: 12px; }
+  .summary.ok { background: var(--ok-bg); color: var(--ok); }
+  .summary.bad { background: var(--bad-bg); color: var(--bad); }
+  .row { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 8px; display: grid; grid-template-columns: 34px 1fr auto; gap: 12px; align-items: start; }
+  .tick { font-size: 22px; line-height: 1; }
+  .what { font-weight: 600; }
+  .why { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .problem { color: var(--bad); font-size: 13px; font-weight: 600; margin-top: 4px; }
+  .chip { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+  .chip.approved { background: var(--ok-bg); color: var(--ok); }
+  .chip.blocked { background: var(--bad-bg); color: var(--bad); }
+  a { color: var(--accent); }
+  .empty { color: var(--muted); padding: 20px; text-align: center; background: var(--card); border: 1px dashed var(--line); border-radius: 14px; }
+  footer { margin-top: 32px; color: var(--muted); font-size: 12px; }
+  footer code { word-break: break-all; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Pocket<span>Proof</span></h1>
+    <span class="mode" id="mode">…</span>
+  </header>
+  <p class="sub" id="sub">Parent view: every payment request, checked independently.</p>
+
+  <div class="cards">
+    <div class="card"><div class="label">Spending money</div><div class="big" id="spending">–</div></div>
+    <div class="card"><div class="label">Spent in the last 7 days</div><div class="big" id="week">–</div><div class="bar"><div id="weekbar" style="width:0"></div></div></div>
+    <div class="card"><div class="label" id="potname">Savings pot</div><div class="big" id="savings">–</div><div class="bar"><div id="potbar" style="width:0"></div></div></div>
+  </div>
+
+  <h2>Your rules</h2>
+  <div class="rules" id="rules"></div>
+
+  <h2>Activity, verified</h2>
+  <div id="summary"></div>
+  <div id="list"></div>
+
+  <footer>
+    Guard wallet <code id="guard"></code><br />
+    Rules fingerprint <code id="rhash"></code><br />
+    Each record is signed by the guard, chained to the one before, replayed against your rules and (in devnet mode) matched to a Solana transaction.
+  </footer>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const gbp = (p) => '£' + (p / 100).toFixed(2);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+  async function refresh() {
+    try {
+      const [state, verify] = await Promise.all([
+        fetch('/api/state').then((r) => r.json()),
+        fetch('/api/verify').then((r) => r.json()),
+      ]);
+      $('mode').textContent = state.mode === 'devnet' ? 'Solana devnet' : 'Offline test mode';
+      $('sub').textContent = `Parent view for ${state.child}: every payment request, checked independently.`;
+      const b = state.balances, L = state.limits, pot = state.savingsPot;
+      $('spending').textContent = gbp(b.spendingPence);
+      $('week').textContent = `${gbp(b.spentLast7DaysPence)} / ${gbp(L.weeklyLimitPence)}`;
+      $('weekbar').style.width = Math.min(100, (100 * b.spentLast7DaysPence) / L.weeklyLimitPence) + '%';
+      $('potname').textContent = `Savings: ${pot.name}`;
+      $('savings').textContent = `${gbp(b.savingsPence)} / ${gbp(pot.goalPence)}`;
+      $('potbar').style.width = Math.min(100, (100 * b.savingsPence) / pot.goalPence) + '%';
+
+      const rules = $('rules'); rules.replaceChildren();
+      [
+        `Shops: ${state.shops.map((s) => s.name).join(', ')}`,
+        `Max ${gbp(L.maxPerPurchasePence)} per purchase`,
+        `Max ${gbp(L.weeklyLimitPence)} per week`,
+        `No spending ${L.noSpendingBetween.from}–${L.noSpendingBetween.to}`,
+        `Blocked: ${L.blockedCategories.join(', ') || 'nothing'}`,
+        pot.lockedUntilGoal ? `${pot.name} pot locked until ${gbp(pot.goalPence)}` : `${pot.name} pot unlocked`,
+      ].forEach((t) => rules.append(el('span', 'rule', t)));
+
+      const checks = verify.checks;
+      const allOk = checks.every((c) => c.ok);
+      const summary = $('summary'); summary.replaceChildren();
+      if (checks.length) {
+        const blocked = checks.filter((c) => c.decision === 'blocked').length;
+        summary.append(el('div', 'summary ' + (allOk ? 'ok' : 'bad'), allOk
+          ? `✅ All ${checks.length} records verified. ${blocked} attempt${blocked === 1 ? '' : 's'} blocked by your rules.`
+          : '⚠️ Verification failed: some records cannot be trusted.'));
+      }
+      const list = $('list'); list.replaceChildren();
+      if (!checks.length) list.append(el('div', 'empty', 'No activity yet.'));
+      for (const c of [...checks].reverse()) {
+        const row = el('div', 'row');
+        row.append(el('div', 'tick', c.ok ? '✅' : '⚠️'));
+        const mid = el('div');
+        mid.append(el('div', 'what', `#${c.seq} · ${c.summary}`));
+        if (c.decision === 'blocked') mid.append(el('div', 'why', 'Blocked: ' + c.reasons.join('; ')));
+        for (const p of c.problems) mid.append(el('div', 'problem', 'Verify failed: ' + p));
+        if (c.txSignature) {
+          const a = el('a', null, 'View on Solana explorer ↗');
+          a.href = `https://explorer.solana.com/tx/${encodeURIComponent(c.txSignature)}?cluster=devnet`;
+          a.target = '_blank'; a.rel = 'noopener';
+          const w = el('div', 'why'); w.append(a); mid.append(w);
+        }
+        row.append(mid);
+        row.append(el('span', 'chip ' + c.decision, c.decision === 'approved' ? 'Approved' : 'Blocked'));
+        list.append(row);
+      }
+      $('guard').textContent = verify.guard;
+      $('rhash').textContent = verify.rulesHash;
+    } catch (e) {
+      $('list').replaceChildren(el('div', 'empty', 'Cannot reach the guard. Is it running?'));
+    }
+  }
+  refresh();
+  setInterval(refresh, 3000);
+</script>
+</body>
+</html>

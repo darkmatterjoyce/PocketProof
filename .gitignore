@@ -1,0 +1,21 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+*.pem
+*.key
+.DS_Store
+coverage/
+dist/
+# Wallet files: keep keypairs outside the repository
+*keypair*.json
+id.json
+# Installed agent skills: restore them from skills-lock.json (see README)
+.agents/
+.claude/skills/
+# PocketProof: wallet keys and local log
+pocketproof/keys/
+pocketproof/data/
+guardian/keys/
+guardian/data/
